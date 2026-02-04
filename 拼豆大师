@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>拼豆图纸生成器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    .control {
+      margin: 15px 0;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+    }
+    .grid {
+      display: inline-block;
+      position: relative;
+    }
+    .grid::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: 
+        linear-gradient(to right, #0002 1px, transparent 1px),
+        linear-gradient(to bottom, #0002 1px, transparent 1px);
+      background-size: calc(100% / var(--size)) calc(100% / var(--size));
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 拼豆图纸生成器</h1>
+  
+  <div class="control">
+    <label>选择尺寸：
+      <select id="sizeSelect">
+        <option value="52">52×52</option>
+        <option value="104" selected>104×104</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="control">
+    <input type="file" id="imageUpload" accept="image/*" />
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    const imageUpload = document.getElementById('imageUpload');
+    const sizeSelect = document.getElementById('sizeSelect');
+    const outputDiv = document.getElementById('output');
+
+    imageUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.onload = () => {
+        const size = parseInt(sizeSelect.value);
+        generatePixelArt(img, size);
+        URL.revokeObjectURL(img.src);
+      };
+    });
+
+    function generatePixelArt(img, size) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = size;
+      canvas.height = size;
+
+      // 缩放图像到目标尺寸（使用最近邻插值保持像素感）
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, size, size);
+
+      // 创建带网格的容器
+      const container = document.createElement('div');
+      container.className = 'grid';
+      container.style.setProperty('--size', size);
+      container.style.display = 'inline-block';
+      container.appendChild(canvas);
+
+      outputDiv.innerHTML = '';
+      outputDiv.appendChild(container);
+    }
+  </script>
+</body>
+</html>
